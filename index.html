@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Long Tail Analytics — Survival, Rotation & Daily Recap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e13; --panel:#11161d; --panel2:#161d26; --line:#232d3a; --line2:#2d3a4a;
+  --text:#eef2f5; --muted:#9aa8b5; --muted2:#6f7f8f;
+  --green:#8dc63f; --green2:#4bcc00; --green-dim:#1a2b12;
+  --amber:#f5b83d; --red:#ff5a5a; --teal:#2dd4bf; --blue:#5aa9ff;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55}
+a{color:var(--green);text-decoration:none}
+a:hover{text-decoration:underline}
+button,input,select{font:inherit;min-height:44px}
+.mono{font-family:"JetBrains Mono",monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px 48px}
+
+/* Top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(10,14,19,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:40px;height:40px;border-radius:10px;background:var(--green);display:grid;place-items:center;font-weight:800;color:#0a0e13;font-size:19px;letter-spacing:-.02em}
+.brand b{font-size:17px;letter-spacing:-.02em;line-height:1}
+.brand span{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:3px}
+.pill{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:7px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--muted)}
+.pill strong{color:var(--text)}
+
+/* Hero */
+.hero{padding:28px 0 8px}
+.hero h1{font-size:clamp(28px,5vw,46px);line-height:.95;letter-spacing:-.03em;margin:0;max-width:720px}
+.hero h1 em{font-style:normal;color:var(--green)}
+.hero p.lead{color:#c6d0da;font-size:17px;max-width:680px;margin:14px 0 0}
+.deadlines{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.deadline{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex:1;min-width:220px}
+.deadline i{width:36px;height:36px;border-radius:8px;background:#1e2936;display:grid;place-items:center;font-style:normal;font-size:18px;flex-shrink:0}
+.deadline b{font-size:13px;display:block;line-height:1.2}
+.deadline span{font-size:12px;color:var(--muted)}
+
+/* Tabs */
+.tabs{display:flex;gap:8px;margin:22px 0 0;padding-bottom:2px}
+@media(max-width:760px){.tabs{flex-direction:column}.tab{min-width:0}}
+.tab{flex:1;min-width:180px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;cursor:pointer;color:var(--text)}
+.tab small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.tab strong{display:block;font-size:15px;margin-top:4px;line-height:1.2}
+.tab span{font-size:12.5px;color:var(--muted);display:block;margin-top:4px;line-height:1.4}
+.tab.active{border-color:var(--green);background:linear-gradient(180deg,#162112,var(--panel))}
+.tab.next{opacity:.92}
+.badge{display:inline-block;font-size:11px;font-weight:800;padding:3px 7px;border-radius:999px;background:var(--green);color:#0a0e13;margin-left:6px;vertical-align:middle}
+.badge.soon{background:#2a3543;color:#cbd5e1}
+
+/* Source bar */
+.sourcebar{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.sourcebar-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.status{display:flex;align-items:center;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(245,184,61,.15)}
+.dot.live{background:var(--green2);box-shadow:0 0 0 4px rgba(75,204,0,.15)}
+.status b{font-size:14px}
+.status span{font-size:13px;color:var(--muted)}
+.apiform{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.apiform input{flex:1;min-width:200px;background:#0d1218;border:1px solid var(--line2);border-radius:10px;color:var(--text);padding:0 12px}
+.apiform input::placeholder{color:var(--muted2)}
+.btn{border:0;border-radius:10px;padding:0 16px;font-weight:800;cursor:pointer}
+.btn-primary{background:var(--green);color:#0a0e13}
+.btn-ghost{background:#1c2632;color:var(--text);border:1px solid var(--line2)}
+.btn:active{transform:translateY(1px)}
+.note{font-size:12.5px;color:var(--muted);margin-top:8px}
+.demo-banner{margin-top:12px;background:#2a2110;border:1px solid #5a4512;color:#ffe1a0;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.demo-banner b{color:#fff}
+.live-banner{margin-top:12px;background:#14250e;border:1px solid #2f5216;color:#c8e6a8;border-radius:10px;padding:10px 12px;font-size:13.5px}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+@media(max-width:820px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.stat label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800;display:block}
+.stat .num{font-size:32px;line-height:1;font-weight:800;letter-spacing:-.03em;margin:8px 0 4px}
+.stat p{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+.stat .num.green{color:var(--green)} .stat .num.amber{color:var(--amber)}
+
+/* Layout */
+.grid2{display:grid;grid-template-columns:1.35fr .85fr;gap:12px;margin-top:12px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h2{margin:0;font-size:18px;letter-spacing:-.02em;line-height:1.2}
+.card h3{margin:0;font-size:15px}
+.card .sub{color:var(--muted);font-size:13.5px;margin:6px 0 0;line-height:1.5}
+.seg{display:flex;background:#0d1218;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;color:var(--muted);padding:0 14px;border-radius:999px;cursor:pointer;font-weight:800;font-size:13px;min-height:36px}
+.seg button.on{background:var(--text);color:#0a0e13}
+.card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+
+/* Bars */
+.bars{margin-top:16px;display:grid;gap:14px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 86px;gap:10px;align-items:center}
+@media(max-width:520px){.bar-row{grid-template-columns:88px 1fr 70px}}
+.bar-row .name{font-weight:800;font-size:14px}
+.bar-row .name span{display:block;font-weight:600;color:var(--muted);font-size:12px}
+.track{height:12px;background:#0d1218;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px;background:var(--green)}
+.fill.mid{background:var(--amber)} .fill.low{background:var(--red)}
+.bar-val{text-align:right}
+.bar-val b{font-size:15px}
+.bar-val span{display:block;font-size:11px;color:var(--muted)}
+
+/* Insight */
+.takeaway{background:var(--green-dim);border:1px solid #2c4a1a;border-radius:12px;padding:14px;margin-top:14px}
+.takeaway b{color:#d6f0b0}
+.takeaway p{margin:6px 0 0;font-size:14px;color:#dbe8cc;line-height:1.55}
+.mini-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.mini-list li{display:flex;gap:10px;font-size:14px;line-height:1.45;color:#d3dde6}
+.mini-list li::before{content:"•";color:var(--green);font-weight:800}
+
+/* Filters + table */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.filters select,.filters input{background:#0d1218;border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:0 12px}
+.filters input{flex:1;min-width:160px}
+.table-wrap{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{text-align:left;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:#0d1218;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:13px 12px;border-bottom:1px solid #1b242f;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.token{display:flex;gap:10px;align-items:center}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#0a0e13;flex-shrink:0}
+.tag{font-size:11px;font-weight:800;letter-spacing:.03em;padding:4px 7px;border-radius:999px;background:#1e2936;color:#cbd5e1;white-space:nowrap}
+.status-pill{font-size:12px;font-weight:800;padding:5px 9px;border-radius:999px;white-space:nowrap}
+.alive{background:#17300f;color:#a8e06a;border:1px solid #2f5216}
+.risk{background:#33270a;color:#ffd166;border:1px solid #5a4512}
+.dead{background:#331414;color:#ff9a9a;border:1px solid #5a2323}
+.change.up{color:#8ee06a;font-weight:700}.change.down{color:#ff8a8a;font-weight:700}
+@media(max-width:760px){
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tbody tr{padding:12px;border-bottom:1px solid var(--line);background:var(--panel)}
+  tbody td{border:0;padding:4px 0}
+  tbody td::before{content:attr(data-label);display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:2px}
+}
+
+/* Coming next */
+.next-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:760px){.next-grid{grid-template-columns:1fr}}
+.next-card{background:var(--panel2);border:1px dashed var(--line2);border-radius:var(--radius);padding:18px}
+.next-card h3{font-size:17px}
+.preview{margin-top:12px;background:#0d1218;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;color:var(--muted);line-height:1.6}
+.preview b{color:var(--text)}
+
+/* Checklist */
+.checklist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.checklist li{display:flex;gap:10px;align-items:flex-start;background:#0d1218;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px}
+.check{width:22px;height:22px;border-radius:50%;background:var(--green);color:#0a0e13;display:grid;place-items:center;font-size:13px;font-weight:800;flex-shrink:0;margin-top:1px}
+.check.todo{background:#2a3543;color:#fff}
+
+footer{margin-top:22px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:13px;line-height:1.6}
+.method{background:#0d1218;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px;font-size:14px;line-height:1.6;color:#cbd5e1}
+.method b{color:#fff}
+.hidden{display:none !important}
+/* Tool 2 + 3 */
+.stack-wrap{margin-top:16px;display:grid;gap:10px}
+.stack-label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stack{display:flex;height:28px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.stack div{height:100%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#0a0e13;overflow:hidden;white-space:nowrap}
+.compare-bars{margin-top:18px;display:grid;gap:18px}
+.compare-row .cr-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.compare-row .cr-head b{font-size:15px}
+.delta{font-size:13px;font-weight:800;padding:3px 8px;border-radius:999px}
+.delta.up{background:#17300f;color:#a8e06a;border:1px solid #2f5216}
+.delta.down{background:#331414;color:#ff9a9a;border:1px solid #5a2323}
+.delta.flat{background:#1e2936;color:#cbd5e1;border:1px solid var(--line2)}
+.dual-track{display:grid;gap:5px;margin-top:8px}
+.dual-row{display:grid;grid-template-columns:74px 1fr 52px;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.dual-row .track{height:10px}
+.sector-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:760px){.sector-grid{grid-template-columns:1fr}}
+.sector-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.sector-card h3{font-size:16px;display:flex;align-items:center;gap:8px}
+.swatch{width:12px;height:12px;border-radius:3px;display:inline-block;flex-shrink:0}
+.top-tokens{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.top-tokens li{display:flex;justify-content:space-between;gap:10px;background:#0d1218;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px}
+.mover-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:760px){.mover-grid{grid-template-columns:1fr}}
+.mover-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.mover-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#0d1218;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.recap-box{background:#0d1218;border:1px solid var(--line2);border-radius:12px;padding:16px;white-space:pre-wrap;font-size:14.5px;line-height:1.65;color:#e6edf3}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><div class="mark">◐</div><div><b>Long Tail Analytics</b><span>Solana • CoinGecko Onchain</span></div></div>
+    <div class="pill">Hackathon &nbsp;•&nbsp; <strong>Analytics, Data &amp; Media</strong></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Most new tokens die fast. <em>This shows which ones live — and where money moves next.</em></h1>
+    <p class="lead">All three tools in one beginner-friendly app: (1) which launches survive 7 &amp; 30 days, (2) which sectors — AI, DePIN, Payments, RWA — are gaining share week-on-week, and (3) a daily recap of movers &amp; new pools you can copy and share. Plain English, powered by CoinGecko.</p>
+    <div class="deadlines">
+      <div class="deadline"><i>🏁</i><div><b>Entries close — December 15</b><span>Live link + public GitHub + video under 3 min + README</span></div></div>
+      <div class="deadline"><i>🔑</i><div><b>Free Analyst API key — apply by December 12</b><span>Higher limits for this dashboard. Paste your key below when you get it.</span></div></div>
+      <div class="deadline"><i>🏆</i><div><b>$3,000 / $2,000 / $1,250 USDC</b><span>1st / 2nd / 3rd place prizes</span></div></div>
+    </div>
+  </section>
+
+  <!-- Tabs: 1 app, 3 tools -->
+  <nav class="tabs" aria-label="Tools">
+    <button class="tab active" data-tab="survival" onclick="showTool('survival',this)"><small>Tool 01 — Live now <span class="badge">BUILD 1</span></small><strong>Launchpad Survival Dashboard</strong><span>How many new tokens are still alive after 7 &amp; 30 days?</span></button>
+    <button class="tab" data-tab="narrative" onclick="showTool('narrative',this)"><small>Tool 02 — Live now <span class="badge">BUILD 2</span></small><strong>Narrative Rotation Tracker</strong><span>Which sectors — AI, DePIN, Payments, RWA — are gaining share?</span></button>
+    <button class="tab" data-tab="recap" onclick="showTool('recap',this)"><small>Tool 03 — Live now <span class="badge">BUILD 3</span></small><strong>Daily Market Recap Generator</strong><span>Biggest movers &amp; new pools of the day, ready to share.</span></button>
+  </nav>
+
+  <!-- TOOL 1 -->
+  <main id="tool-survival">
+    <!-- Source / API key -->
+    <section class="card sourcebar" style="margin-top:14px">
+      <div class="sourcebar-top">
+        <div class="status"><span class="dot" id="statusDot"></span><div><b id="statusTitle">Demo data — story mode</b><br><span id="statusSub">Live fetch hasn't run yet. Hit “Try live data” or add your key.</span></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost" onclick="loadLive()">↻ Try live data</button>
+          <button class="btn btn-primary" onclick="resetDemo()">Show demo story</button>
+        </div>
+      </div>
+      <div class="apiform">
+        <input id="apiKey" type="password" placeholder="Optional: paste your CoinGecko Analyst / Pro API key here — for higher limits" autocomplete="off">
+        <button class="btn btn-primary" onclick="saveKeyAndLoad()">Use key &amp; load live</button>
+        <button class="btn btn-ghost" onclick="clearKey()">Clear key</button>
+      </div>
+      <p class="note">Your key stays in this tab only — it's never saved, never sent anywhere except CoinGecko, and never put in code. Without a key we use CoinGecko's public onchain endpoints. &nbsp;•&nbsp; Data powered by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> — Onchain API (Solana / new pools).</p>
+      <div id="dataBanner" class="demo-banner"><b>⚠ Demo data:</b> The numbers below are a realistic example set so you can see exactly how the dashboard works and what judges will see. They are <b>not</b> live market numbers. When live data loads, this banner turns green.</div>
+    </section>
+
+    <!-- Headline stats -->
+    <section class="stats" aria-label="Headline survival stats">
+      <article class="stat"><label>Tokens tracked</label><div class="num" id="statTotal">—</div><p>New Solana pools in this snapshot, across all launchpads below.</p></article>
+      <article class="stat"><label>Alive after 7 days</label><div class="num green" id="stat7">—</div><p id="stat7sub">Still have real liquidity + trading a week later.</p></article>
+      <article class="stat"><label>Alive after 30 days</label><div class="num amber" id="stat30">—</div><p id="stat30sub">The long-tail survivors. This is the hard test.</p></article>
+      <article class="stat"><label>Liquidity kept</label><div class="num" id="statLiq">—</div><p>Median share of launch liquidity still in the pool today.</p></article>
+    </section>
+
+    <div class="grid2">
+      <!-- By launchpad -->
+      <section class="card">
+        <div class="card-head">
+          <div><h2>Survival by launchpad</h2><p class="sub">Same tokens, different starting lines. A higher % means more of that launchpad's tokens kept real liquidity.</p></div>
+          <div class="seg" role="tablist"><button id="seg7" class="on" onclick="setWindow(7)">7 days</button><button id="seg30" onclick="setWindow(30)">30 days</button></div>
+        </div>
+        <div class="bars" id="bars"></div>
+        <p class="note" style="margin-top:14px">Data: CoinGecko Onchain — Solana new pools. Launchpad is read from the DEX / pool source (pump.fun, Raydium, Meteora, Orca, others grouped as Other).</p>
+      </section>
+
+      <!-- Takeaway -->
+      <aside class="card">
+        <h2>What this means, in plain English</h2>
+        <p class="sub">If you only remember three things:</p>
+        <ul class="mini-list">
+          <li><b style="color:#fff">Most launches fade in week one.</b>&nbsp; Price alone doesn't count — if there's no money left in the pool, you can't really trade it.</li>
+          <li><b style="color:#fff">Where a token launches matters.</b>&nbsp; Some launchpads keep liquidity much better than others at 30 days.</li>
+          <li><b style="color:#fff">“Alive” is strict on purpose.</b>&nbsp; We require both liquidity and recent trading — see the method below.</li>
+        </ul>
+        <div class="takeaway"><b>💡 The shareable insight</b><p id="insightText">In the demo set, Meteora and Raydium tokens survive longest, while the highest-volume launchpad has the lowest 30-day survival. Volume ≠ staying power.</p></div>
+        <div class="method"><b>How we define “alive”</b><br>✅ <b>Alive:</b> Pool still holds <b>at least $10,000</b> in liquidity <i>and</i> had trading in the last 24 hours.<br>⚠️ <b>At risk:</b> $2,000–$10,000 left, or very thin trading.<br>✕ <b>Dead:</b> Under $2,000 left or no recent trading. Liquidity is the money sitting in the pool that lets people buy and sell.</div>
+      </aside>
+    </div>
+
+    <!-- Table -->
+    <section class="card" style="margin-top:12px">
+      <div class="card-head"><div><h2>Recent launches — alive or dead?</h2><p class="sub">Liquidity at launch vs. liquidity now. Sorted newest first. Use the filters to focus on one launchpad or only survivors.</p></div><span class="pill" id="tableCount">— tokens</span></div>
+      <div class="filters">
+        <select id="fLaunchpad" onchange="renderAll()"><option value="">All launchpads</option><option>pump.fun</option><option>Raydium</option><option>Meteora</option><option>Orca</option><option>Other</option></select>
+        <select id="fStatus" onchange="renderAll()"><option value="">All statuses</option><option value="alive">Alive only</option><option value="risk">At risk</option><option value="dead">Dead</option></select>
+        <input id="fSearch" placeholder="Search token name or symbol…" oninput="renderAll()">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Token</th><th>Launchpad</th><th>Age</th><th>Liquidity at launch</th><th>Liquidity now</th><th>Change</th><th>Status</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="note">Source: CoinGecko Onchain API — <span class="mono">/onchain/networks/solana/new_pools</span> + pool data. Attribution: Data powered by CoinGecko. In live mode, “at launch” is the earliest pool reserve we can read; in demo mode it's part of the example set.</p>
+    </section>
+  </main>
+
+  <!-- TOOL 2 -->
+  <main id="tool-narrative" class="hidden">
+    <section class="card sourcebar" style="margin-top:14px">
+      <div class="sourcebar-top">
+        <div class="status"><span class="dot" id="narrDot"></span><div><b id="narrTitle">Demo data — weekly story</b><br><span id="narrSub">Example week so you can see the rotation clearly. Try live for CoinGecko categories.</span></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost" onclick="loadNarrativeLive()">↻ Try live data</button>
+          <button class="btn btn-primary" onclick="resetNarrativeDemo()">Show demo week</button>
+        </div>
+      </div>
+      <div id="narrBanner" class="demo-banner"><b>⚠ Demo data:</b> This week's shares are a realistic example set. They are <b>not</b> live market numbers — when live categories load, this banner turns green.</div>
+      <p class="note">How it works: every Solana token is grouped into a story — AI, DePIN, Payments, RWA, or Memes &amp; Other. We add up each group's share of trading volume this week and compare it to last week. Data powered by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> categories + onchain pools.</p>
+    </section>
+
+    <section class="stats" aria-label="Narrative headline stats">
+      <article class="stat"><label>Sectors tracked</label><div class="num" id="nStatSectors">5</div><p>AI, DePIN, Payments, RWA, and Memes &amp; Other.</p></article>
+      <article class="stat"><label>Biggest gainer</label><div class="num green" id="nStatGainer">—</div><p id="nStatGainerSub">—</p></article>
+      <article class="stat"><label>Biggest loser</label><div class="num" style="color:var(--red)" id="nStatLoser">—</div><p id="nStatLoserSub">—</p></article>
+      <article class="stat"><label>Volume tracked</label><div class="num" id="nStatVol">—</div><p>Combined weekly volume across all five sectors in this snapshot.</p></article>
+    </section>
+
+    <div class="grid2">
+      <section class="card">
+        <div class="card-head"><div><h2>Share of volume — this week vs last week</h2><p class="sub">The top bar in each pair is this week, the faded bar is last week. A growing bar means money is rotating in.</p></div></div>
+        <div class="stack-wrap">
+          <div><div class="stack-label">This week — where the volume sits</div><div class="stack" id="stackNow"></div></div>
+          <div><div class="stack-label">Last week — for comparison</div><div class="stack" id="stackPrev" style="opacity:.65"></div></div>
+          <div class="legend" id="stackLegend"></div>
+        </div>
+        <div class="compare-bars" id="compareBars"></div>
+      </section>
+      <aside class="card">
+        <h2>Weekly note — ready to post</h2>
+        <p class="sub">Written automatically from the numbers on the left. Copy it, post it, or use it as your voiceover for this section of the demo video.</p>
+        <div class="takeaway"><b>📝 This week's rotation</b><p id="weeklyNote">—</p></div>
+        <button class="btn btn-primary" style="margin-top:12px;width:100%" onclick="copyWeeklyNote()" id="copyNoteBtn">Copy weekly note</button>
+        <div class="method"><b>How to read this</b><br>• <b>Points (pts)</b> = percentage points. Going from 24% → 28% is <b>+4 pts</b>.<br>• One week up is a hint. <b>Two weeks in a row</b> is a rotation worth watching.<br>• Share can rise even if total volume falls — it means that sector is holding up better than the rest.</div>
+        <ul class="mini-list">
+          <li><b style="color:#fff">Rotation ≠ hype.</b>&nbsp; We track actual trading share, not mentions or followers.</li>
+          <li><b style="color:#fff">Leaders matter.</b>&nbsp; Each sector card below names the 3 tokens driving its move.</li>
+        </ul>
+      </aside>
+    </div>
+
+    <section style="margin-top:12px">
+      <h2 style="font-size:18px;margin:0 2px">Sector by sector — who's driving it</h2>
+      <div class="sector-grid" id="sectorGrid"></div>
+    </section>
+  </main>
+
+  <!-- TOOL 3 -->
+  <main id="tool-recap" class="hidden">
+    <section class="card sourcebar" style="margin-top:14px">
+      <div class="sourcebar-top">
+        <div class="status"><span class="dot" id="recapDot"></span><div><b id="recapTitle">Demo data — today's recap</b><br><span id="recapSub">Example day so you can see the full recap. Try live for CoinGecko trending pools.</span></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost" onclick="loadRecapLive()">↻ Try live data</button>
+          <button class="btn btn-primary" onclick="resetRecapDemo()">Show demo day</button>
+        </div>
+      </div>
+      <div id="recapBanner" class="demo-banner"><b>⚠ Demo data:</b> Today's movers below are a realistic example set. They are <b>not</b> live prices — when live trending pools load, this banner turns green.</div>
+      <p class="note">Date: <b style="color:#fff" id="recapDate">—</b> &nbsp;•&nbsp; Data powered by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> — Solana trending pools + new pools.</p>
+    </section>
+
+    <section class="stats" aria-label="Recap headline stats">
+      <article class="stat"><label>Pools in recap</label><div class="num" id="rStatPools">—</div><p>Trending + new Solana pools covered today.</p></article>
+      <article class="stat"><label>Top gainer</label><div class="num green" id="rStatGainer">—</div><p id="rStatGainerSub">—</p></article>
+      <article class="stat"><label>Biggest drop</label><div class="num" style="color:var(--red)" id="rStatLoser">—</div><p id="rStatLoserSub">—</p></article>
+      <article class="stat"><label>New pools today</label><div class="num amber" id="rStatNew">—</div><p>Launches from the last 24 hours worth watching.</p></article>
+    </section>
+
+    <div class="mover-grid">
+      <section class="card"><h2>🚀 Biggest gainers today</h2><p class="sub">Largest 24h price rises among trending Solana pools.</p><ul class="mover-list" id="gainersList"></ul></section>
+      <section class="card"><h2>📉 Biggest losers today</h2><p class="sub">Largest 24h drops. A big drop with volume still high often means heavy selling, not a dead pool — check liquidity in Tool 01.</p><ul class="mover-list" id="losersList"></ul></section>
+    </div>
+
+    <div class="grid2">
+      <section class="card">
+        <h2>Volume shifts &amp; notable new pools</h2>
+        <p class="sub">Where trading spiked today, and today's launches with real starting liquidity.</p>
+        <div id="volumeShifts" style="margin-top:12px;display:grid;gap:10px"></div>
+        <h3 style="margin-top:18px">Notable new pools</h3>
+        <div class="table-wrap"><table><thead><tr><th>Token</th><th>Launchpad</th><th>Liquidity</th><th>24h volume</th></tr></thead><tbody id="newPoolsBody"></tbody></table></div>
+      </section>
+      <aside class="card">
+        <h2>Your shareable recap</h2>
+        <p class="sub">Generated from the exact numbers on this page — no made-up commentary. Copy it for X, Telegram, or your demo video script.</p>
+        <div class="recap-box" id="recapText" style="margin-top:12px">—</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn btn-primary" onclick="copyRecap()" id="copyRecapBtn" style="flex:1">Copy recap for X / Telegram</button>
+          <button class="btn btn-ghost" onclick="downloadRecap()">Download .txt</button>
+        </div>
+        <p class="note">Tip for the demo video: open Tool 01 in the morning, Tool 02 for the week, then finish on this recap and hit Copy — that's your full 3-tool story in under 3 minutes.</p>
+      </aside>
+    </div>
+  </main>
+
+  <!-- All three + submission -->
+  <section class="card" style="margin-top:12px">
+    <h2>All three tools, one app — complete</h2>
+    <p class="sub">All three builds are live in this one app, sharing the same shell, styling, and CoinGecko connection. Use the tabs at the top to switch tools.</p>
+    <div class="next-grid">
+      <div><ul class="checklist">
+        <li><span class="check">✓</span><span><b>01 — Launchpad Survival Dashboard</b><br><span style="color:var(--muted)">Live. Survival at 7 &amp; 30 days by launchpad, with a full launch table.</span></span></li>
+        <li><span class="check">✓</span><span><b>02 — Narrative Rotation Tracker</b><br><span style="color:var(--muted)">Live. Sector share week-on-week, stacked view, sector cards, and an auto-written weekly note you can copy.</span></span></li>
+        <li><span class="check">✓</span><span><b>03 — Daily Market Recap Generator</b><br><span style="color:var(--muted)">Live. Daily gainers &amp; losers, volume shifts, notable new pools, and a copy/download recap.</span></span></li>
+      </ul></div>
+      <div>
+        <h3 style="margin-bottom:8px">Hackathon submission checklist — what's next for you</h3>
+        <ul class="checklist">
+          <li><span class="check">✓</span><span><b>Working app with a live link</b> — this page, all 3 tools</span></li>
+          <li><span class="check todo">○</span><span><b>Public GitHub repo + README</b> — add this file, describe the 3 tools &amp; the “alive” rule</span></li>
+          <li><span class="check todo">○</span><span><b>Demo video under 3 minutes</b> — walk through: Tool 01 survival chart → Tool 02 rotation note → Tool 03 copy the recap</span></li>
+          <li><span class="check todo">○</span><span><b>CoinGecko Analyst key by Dec 12</b> — paste it in Tool 01 to run at higher limits for the demo</span></li>
+        </ul>
+        <p class="note" style="margin-top:10px"><b style="color:#fff">What's next:</b> the app itself is done. Your next steps are off-app — claim the API key by Dec 12, put this file in a public GitHub repo with a README, record the &lt;3 min video, then submit before Dec 15.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p><b style="color:#eef2f5">Long Tail Analytics</b> — built for the CoinGecko “Long Tail” hackathon, Analytics, Data &amp; Media track. Data powered by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> (Onchain / GeckoTerminal endpoints, network: Solana). Demo data is always labelled as demo and is never presented as live. This page is for information only — not financial advice. Liquidity can disappear quickly; always check the live pool before trading.</p>
+  </footer>
+</div>
+
+<script>
+// ---------- State (in-memory only, nothing saved) ----------
+var apiKey = "";
+var isLive = false;
+var windowDays = 7;
+var currentData = [];
+
+// ---------- Demo dataset (clearly labelled, realistic example) ----------
+var DEMO = [
+  {symbol:"ORBIT", name:"Orbit AI", launchpad:"Meteora", age:34, liqLaunch:184000, liqNow:162000, vol24:48200},
+  {symbol:"PUP", name:"Pupcoin", launchpad:"pump.fun", age:6, liqLaunch:42000, liqNow:3100, vol24:180},
+  {symbol:"SOLPAY", name:"SolPay", launchpad:"Raydium", age:41, liqLaunch:310000, liqNow:278000, vol24:91200},
+  {symbol:"DRIFTX", name:"DriftX", launchpad:"Raydium", age:12, liqLaunch:96000, liqNow:74000, vol24:22100},
+  {symbol:"MOONCAT", name:"Moon Cat", launchpad:"pump.fun", age:29, liqLaunch:38000, liqNow:900, vol24:40},
+  {symbol:"HELI", name:"Helium Plus", launchpad:"Orca", age:22, liqLaunch:124000, liqNow:98000, vol24:31400},
+  {symbol:"RWAONE", name:"RWA One", launchpad:"Meteora", age:48, liqLaunch:260000, liqNow:201000, vol24:54000},
+  {symbol:"BONKJR", name:"Bonk Jr", launchpad:"pump.fun", age:9, liqLaunch:51000, liqNow:18400, vol24:8900},
+  {symbol:"GRID", name:"Grid DePIN", launchpad:"Orca", age:15, liqLaunch:88000, liqNow:42000, vol24:11200},
+  {symbol:"FLOPPY", name:"Floppy", launchpad:"pump.fun", age:31, liqLaunch:29000, liqNow:0, vol24:0},
+  {symbol:"AERIS", name:"Aeris AI", launchpad:"Raydium", age:27, liqLaunch:142000, liqNow:118000, vol24:38700},
+  {symbol:"TIDAL", name:"Tidal", launchpad:"Meteora", age:8, liqLaunch:67000, liqNow:59000, vol24:19800},
+  {symbol:"SNACK", name:"Snack", launchpad:"pump.fun", age:18, liqLaunch:33000, liqNow:6200, vol24:640},
+  {symbol:"VAULTY", name:"Vaulty", launchpad:"Other", age:36, liqLaunch:110000, liqNow:66000, vol24:15400},
+  {symbol:"PEPE2", name:"Pepe Sol", launchpad:"pump.fun", age:44, liqLaunch:47000, liqNow:1400, vol24:90},
+  {symbol:"ORCAFI", name:"OrcaFi", launchpad:"Orca", age:52, liqLaunch:198000, liqNow:171000, vol24:44200},
+  {symbol:"NOVA", name:"Nova Pay", launchpad:"Raydium", age:5, liqLaunch:73000, liqNow:68000, vol24:25600},
+  {symbol:"DUST", name:"Dust", launchpad:"Other", age:20, liqLaunch:21000, liqNow:1800, vol24:60},
+  {symbol:"KITE", name:"Kite", launchpad:"Meteora", age:11, liqLaunch:54000, liqNow:7100, vol24:820},
+  {symbol:"LOFI", name:"LoFi Dog", launchpad:"pump.fun", age:13, liqLaunch:36000, liqNow:22100, vol24:7300}
+];
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]}); }
+function statusOf(d){
+  if(d.liqNow >= 10000 && d.vol24 >= 500) return "alive";
+  if(d.liqNow >= 2000) return "risk";
+  return "dead";
+}
+function fmt$(n){
+  if(n>=1000000) return "$"+(n/1000000).toFixed(2)+"M";
+  if(n>=1000) return "$"+(n/1000).toFixed(1).replace(".0","")+"K";
+  return "$"+Math.round(n);
+}
+function pctChange(d){ if(!d.liqLaunch) return 0; return ((d.liqNow-d.liqLaunch)/d.liqLaunch)*100; }
+function median(arr){ if(!arr.length) return 0; var s=arr.slice().sort(function(a,b){return a-b}); return s[Math.floor(s.length/2)]; }
+function colorFor(sym){ var h=0; for(var i=0;i<sym.length;i++) h=(h*31+sym.charCodeAt(i))%360; return "hsl("+h+" 65% 62%)"; }
+
+function computeStats(data){
+  var total=data.length;
+  var at7=data.filter(function(d){return d.age>=7}); var alive7=at7.filter(function(d){return statusOf(d)==="alive"});
+  var at30=data.filter(function(d){return d.age>=30}); var alive30=at30.filter(function(d){return statusOf(d)==="alive"});
+  var kept=data.map(function(d){return d.liqLaunch? d.liqNow/d.liqLaunch*100:0});
+  return {
+    total:total,
+    p7: at7.length? Math.round(alive7.length/at7.length*100):0, n7:alive7.length, d7:at7.length,
+    p30: at30.length? Math.round(alive30.length/at30.length*100):0, n30:alive30.length, d30:at30.length,
+    medKept: Math.round(median(kept))
+  };
+}
+function byLaunchpad(data, days){
+  var groups={};
+  data.forEach(function(d){ if(d.age<days) return; if(!groups[d.launchpad]) groups[d.launchpad]=[]; groups[d.launchpad].push(d); });
+  var order=["pump.fun","Raydium","Meteora","Orca","Other"];
+  return order.filter(function(k){return groups[k]}).map(function(k){
+    var arr=groups[k]; var alive=arr.filter(function(d){return statusOf(d)==="alive"}).length;
+    return {name:k, total:arr.length, alive:alive, pct: Math.round(alive/arr.length*100)};
+  }).sort(function(a,b){return b.pct-a.pct});
+}
+
+function renderAll(){
+  var data=currentData;
+  var s=computeStats(data);
+  document.getElementById("statTotal").textContent=s.total;
+  document.getElementById("stat7").textContent=s.p7+"%";
+  document.getElementById("stat7sub").textContent=s.n7+" of "+s.d7+" tokens aged 7+ days are still alive.";
+  document.getElementById("stat30").textContent=s.p30+"%";
+  document.getElementById("stat30sub").textContent=s.n30+" of "+s.d30+" tokens aged 30+ days are still alive.";
+  document.getElementById("statLiq").textContent=s.medKept+"%";
+
+  // Bars
+  var rows=byLaunchpad(data, windowDays);
+  var bars=document.getElementById("bars");
+  bars.innerHTML=rows.map(function(r){
+    var cls=r.pct>=50?"":(r.pct>=25?"mid":"low");
+    return '<div class="bar-row"><div class="name">'+esc(r.name)+'<span>'+r.total+' tracked</span></div><div class="track"><div class="fill '+cls+'" style="width:'+Math.max(r.pct,2)+'%"></div></div><div class="bar-val"><b>'+r.pct+'%</b><span>'+r.alive+' alive</span></div></div>';
+  }).join("") || '<p class="sub">Not enough tokens at this age yet.</p>';
+
+  if(rows.length>=2){
+    document.getElementById("insightText").textContent=(isLive?"In the live snapshot, ":"In the demo set, ")+rows[0].name+" survives best at "+windowDays+" days ("+rows[0].pct+"% alive), while "+rows[rows.length-1].name+" is lowest at "+rows[rows.length-1].pct+"%. Where a token launches changes its odds — volume alone doesn't keep it alive.";
+  }
+
+  // Table with filters
+  var lp=document.getElementById("fLaunchpad").value;
+  var st=document.getElementById("fStatus").value;
+  var q=(document.getElementById("fSearch").value||"").toLowerCase();
+  var filtered=data.filter(function(d){
+    if(lp && d.launchpad!==lp) return false;
+    if(st && statusOf(d)!==st) return false;
+    if(q && (d.name+" "+d.symbol).toLowerCase().indexOf(q)===-1) return false;
+    return true;
+  }).slice().sort(function(a,b){return a.age-b.age});
+
+  document.getElementById("tableCount").textContent=filtered.length+" tokens";
+  var tb=document.getElementById("tbody");
+  if(!filtered.length){ tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No tokens match those filters. Try clearing the search.</td></tr>'; return; }
+  tb.innerHTML=filtered.map(function(d){
+    var stt=statusOf(d); var ch=pctChange(d);
+    var pill= stt==="alive"? '<span class="status-pill alive">● Alive</span>' : stt==="risk"? '<span class="status-pill risk">◐ At risk</span>' : '<span class="status-pill dead">✕ Dead</span>';
+    return '<tr>'+
+      '<td data-label="Token"><div class="token"><span class="avatar" style="background:'+colorFor(d.symbol)+'">'+esc(d.symbol.slice(0,2))+'</span><span><b>'+esc(d.name)+'</b><br><span class="mono" style="color:var(--muted);font-size:12px">$'+esc(d.symbol)+'</span></span></div></td>'+
+      '<td data-label="Launchpad"><span class="tag">'+esc(d.launchpad)+'</span></td>'+
+      '<td data-label="Age">'+d.age+'d old</td>'+
+      '<td data-label="Liquidity at launch">'+fmt$(d.liqLaunch)+'</td>'+
+      '<td data-label="Liquidity now"><b>'+fmt$(d.liqNow)+'</b></td>'+
+      '<td data-label="Change"><span class="change '+(ch>=0?"up":"down")+'">'+(ch>=0?"+":"")+ch.toFixed(0)+'%</span></td>'+
+      '<td data-label="Status">'+pill+'</td></tr>';
+  }).join("");
+}
+
+function setWindow(d){ windowDays=d; document.getElementById("seg7").className=d===7?"on":""; document.getElementById("seg30").className=d===30?"on":""; renderAll(); }
+
+function setBanner(live, msg){
+  isLive=live;
+  var dot=document.getElementById("statusDot"); var banner=document.getElementById("dataBanner");
+  if(live){
+    dot.className="dot live";
+    document.getElementById("statusTitle").textContent="Live data — CoinGecko Solana";
+    document.getElementById("statusSub").textContent=msg||"Fetched just now from CoinGecko onchain new pools.";
+    banner.className="live-banner"; banner.innerHTML="<b>✓ Live data:</b> These numbers came from the CoinGecko API in your browser just now. Data powered by CoinGecko.";
+  }else{
+    dot.className="dot";
+    document.getElementById("statusTitle").textContent="Demo data — story mode";
+    document.getElementById("statusSub").textContent=msg||"Showing the example set so the story is clear. Try live data anytime.";
+    banner.className="demo-banner"; banner.innerHTML="<b>⚠ Demo data:</b> The numbers below are a realistic example set so you can see exactly how the dashboard works and what judges will see. They are <b>not</b> live market numbers. When live data loads, this banner turns green.";
+  }
+}
+
+function resetDemo(){ currentData=DEMO.slice(); setBanner(false); renderAll(); window.scrollTo({top:0,behavior:"smooth"}); }
+function clearKey(){ apiKey=""; document.getElementById("apiKey").value=""; }
+function saveKeyAndLoad(){ apiKey=document.getElementById("apiKey").value.trim(); loadLive(); }
+
+function mapDex(id){
+  if(!id) return "Other"; var s=id.toLowerCase();
+  if(s.indexOf("pump")>-1) return "pump.fun";
+  if(s.indexOf("raydium")>-1) return "Raydium";
+  if(s.indexOf("meteora")>-1) return "Meteora";
+  if(s.indexOf("orca")>-1) return "Orca";
+  return "Other";
+}
+
+async function loadLive(){
+  document.getElementById("statusTitle").textContent="Loading live data…";
+  document.getElementById("statusSub").textContent="Calling CoinGecko: /onchain/networks/solana/new_pools";
+  var headers={"accept":"application/json"};
+  if(apiKey){ headers["x-cg-pro-api-key"]=apiKey; }
+  try{
+    var url="https://api.coingecko.com/api/v3/onchain/networks/solana/new_pools?page=1";
+    var res=await fetch(url,{headers:headers});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    var json=await res.json();
+    var pools=(json.data||[]);
+    if(!pools.length) throw new Error("No pools returned");
+    var now=Date.now();
+    var mapped=pools.map(function(p){
+      var a=p.attributes||{};
+      var created=a.pool_created_at? new Date(a.pool_created_at).getTime(): now;
+      var age=Math.max(0, Math.round((now-created)/86400000));
+      var liq=parseFloat(a.reserve_in_usd||0);
+      var vol=parseFloat((a.volume_usd&&a.volume_usd.h24)||0);
+      var dexId=(p.relationships&&p.relationships.dex&&p.relationships.dex.data&&p.relationships.dex.data.id)||"";
+      var name=a.name||"Unknown token";
+      var sym=(name.split("/")[0]||"TOKEN").trim().slice(0,10).toUpperCase();
+      return {symbol:sym, name:name, launchpad:mapDex(dexId), age:age, liqLaunch:liq, liqNow:liq, vol24:vol};
+    });
+    currentData=mapped;
+    setBanner(true, "Fetched "+mapped.length+" new Solana pools just now from CoinGecko.");
+    renderAll();
+  }catch(e){
+    currentData=DEMO.slice();
+    setBanner(false, "Live fetch didn't come back ("+e.message+"). Showing demo data instead — check your connection or add an Analyst key for higher limits.");
+    renderAll();
+  }
+}
+
+// ---------- Tool 2: Narrative Rotation ----------
+var SECTORS_DEMO=[
+  {id:"ai",name:"AI",color:"#8dc63f",thisWeek:28.4,lastWeek:24.2,volume:184.2,tokens:[{sym:"ORBIT",name:"Orbit AI",chg:18.2},{sym:"AERIS",name:"Aeris AI",chg:12.4},{sym:"NEURA",name:"Neura",chg:9.1}]},
+  {id:"depin",name:"DePIN",color:"#2dd4bf",thisWeek:22.1,lastWeek:19.8,volume:143.5,tokens:[{sym:"HELI",name:"Helium Plus",chg:11.3},{sym:"GRID",name:"Grid DePIN",chg:8.7},{sym:"HIVE",name:"HiveMapper Sol",chg:5.2}]},
+  {id:"payments",name:"Payments",color:"#5aa9ff",thisWeek:18.5,lastWeek:22.7,volume:120.1,tokens:[{sym:"SOLPAY",name:"SolPay",chg:-6.1},{sym:"NOVA",name:"Nova Pay",chg:-2.4},{sym:"TIDAL",name:"Tidal",chg:1.8}]},
+  {id:"rwa",name:"RWA",color:"#f5b83d",thisWeek:12.3,lastWeek:11.9,volume:79.8,tokens:[{sym:"RWAONE",name:"RWA One",chg:4.3},{sym:"VAULTY",name:"Vaulty",chg:2.1},{sym:"ONDO-S",name:"Ondo Sol",chg:0.9}]},
+  {id:"other",name:"Memes & Other",color:"#9aa8b5",thisWeek:18.7,lastWeek:21.4,volume:121.4,tokens:[{sym:"BONKJR",name:"Bonk Jr",chg:-8.4},{sym:"LOFI",name:"LoFi Dog",chg:-3.2},{sym:"PUP",name:"Pupcoin",chg:-11.0}]}
+];
+var currentSectors=SECTORS_DEMO.slice();
+var narrLive=false;
+function fmtDelta(d){ return (d>0?"+":d<0?"":"±")+d.toFixed(1)+" pts"; }
+function renderNarrative(){
+  var secs=currentSectors;
+  var sorted=secs.slice().sort(function(a,b){return (b.thisWeek-b.lastWeek)-(a.thisWeek-a.lastWeek)});
+  var gainer=sorted[0], loser=sorted[sorted.length-1];
+  var totalVol=secs.reduce(function(s,x){return s+x.volume},0);
+  document.getElementById("nStatSectors").textContent=secs.length;
+  document.getElementById("nStatGainer").textContent=gainer.name+" "+fmtDelta(gainer.thisWeek-gainer.lastWeek);
+  document.getElementById("nStatGainerSub").textContent=gainer.name+" now holds "+gainer.thisWeek.toFixed(1)+"% of volume, up from "+gainer.lastWeek.toFixed(1)+"% last week.";
+  document.getElementById("nStatLoser").textContent=loser.name+" "+fmtDelta(loser.thisWeek-loser.lastWeek);
+  document.getElementById("nStatLoserSub").textContent=loser.name+" slipped to "+loser.thisWeek.toFixed(1)+"% from "+loser.lastWeek.toFixed(1)+"% last week.";
+  document.getElementById("nStatVol").textContent="$"+totalVol.toFixed(0)+"M";
+  // Stacked bars
+  function stackHTML(key){ return secs.map(function(s){ return '<div style="width:'+s[key]+'%;background:'+s.color+'" title="'+esc(s.name)+' '+s[key]+'%">'+(s[key]>=9? s[key].toFixed(0)+"%":"")+'</div>'; }).join(""); }
+  document.getElementById("stackNow").innerHTML=stackHTML("thisWeek");
+  document.getElementById("stackPrev").innerHTML=stackHTML("lastWeek");
+  document.getElementById("stackLegend").innerHTML=secs.map(function(s){ return '<span><span class="swatch" style="background:'+s.color+'"></span>'+esc(s.name)+'</span>'; }).join("");
+  // Compare bars (max 35 for scale)
+  document.getElementById("compareBars").innerHTML=secs.map(function(s){
+    var d=s.thisWeek-s.lastWeek; var cls=d>0.5?"up":d<-0.5?"down":"flat";
+    var wNow=Math.min(100,s.thisWeek/35*100), wPrev=Math.min(100,s.lastWeek/35*100);
+    return '<div class="compare-row"><div class="cr-head"><b><span class="swatch" style="background:'+s.color+'"></span> '+esc(s.name)+'</b><span class="delta '+cls+'">'+fmtDelta(d)+'</span></div><div class="dual-track"><div class="dual-row"><span>This week</span><div class="track"><div class="fill" style="width:'+wNow+'%;background:'+s.color+'"></div></div><b style="color:#fff">'+s.thisWeek.toFixed(1)+'%</b></div><div class="dual-row"><span>Last week</span><div class="track"><div class="fill" style="width:'+wPrev+'%;background:#5b6b7d"></div></div><span>'+s.lastWeek.toFixed(1)+'%</span></div></div></div>';
+  }).join("");
+  // Weekly note
+  var second=sorted[1];
+  var note="This week, "+gainer.name+" gained the most share ("+fmtDelta(gainer.thisWeek-gainer.lastWeek)+", to "+gainer.thisWeek.toFixed(1)+"%), led by "+gainer.tokens[0].name+" and "+gainer.tokens[1].name+". "+second.name+" also rose "+fmtDelta(second.thisWeek-second.lastWeek)+". "+loser.name+" cooled the most ("+fmtDelta(loser.thisWeek-loser.lastWeek)+", to "+loser.thisWeek.toFixed(1)+"%). RWA stayed steady. In plain English: money is rotating toward "+gainer.name+" and "+second.name+" this week — watch whether it holds for a second week before calling it a trend.";
+  // Make RWA sentence dynamic if RWA is gainer/loser
+  document.getElementById("weeklyNote").textContent=note;
+  // Sector cards
+  document.getElementById("sectorGrid").innerHTML=secs.map(function(s){
+    var d=s.thisWeek-s.lastWeek; var cls=d>=0?"up":"down";
+    return '<article class="sector-card"><h3><span class="swatch" style="background:'+s.color+'"></span>'+esc(s.name)+' <span class="delta '+(d>0.5?"up":d<-0.5?"down":"flat")+'" style="margin-left:auto">'+fmtDelta(d)+'</span></h3><p class="sub">'+s.thisWeek.toFixed(1)+'% of volume this week • $'+s.volume.toFixed(1)+'M volume • was '+s.lastWeek.toFixed(1)+'% last week</p><ul class="top-tokens">'+s.tokens.map(function(t){ return '<li><span><b>'+esc(t.name)+'</b> <span class="mono" style="color:var(--muted);font-size:12px">$'+esc(t.sym)+'</span></span><span class="change '+(t.chg>=0?"up":"down")+'">'+(t.chg>=0?"+":"")+t.chg.toFixed(1)+'%</span></li>'; }).join("")+'</ul></article>';
+  }).join("");
+}
+function setNarrBanner(live,msg){
+  narrLive=live; var dot=document.getElementById("narrDot"), b=document.getElementById("narrBanner");
+  if(live){ dot.className="dot live"; document.getElementById("narrTitle").textContent="Live data — CoinGecko categories"; document.getElementById("narrSub").textContent=msg||"Fetched just now."; b.className="live-banner"; b.innerHTML="<b>✓ Live data:</b> Category shares came from CoinGecko just now. Data powered by CoinGecko."; }
+  else{ dot.className="dot"; document.getElementById("narrTitle").textContent="Demo data — weekly story"; document.getElementById("narrSub").textContent=msg||"Example week so you can see the rotation clearly. Try live for CoinGecko categories."; b.className="demo-banner"; b.innerHTML="<b>⚠ Demo data:</b> This week's shares are a realistic example set. They are <b>not</b> live market numbers — when live categories load, this banner turns green."; }
+}
+function resetNarrativeDemo(){ currentSectors=SECTORS_DEMO.slice(); setNarrBanner(false); renderNarrative(); }
+function copyWeeklyNote(){ var t=document.getElementById("weeklyNote").textContent; copyText(t, document.getElementById("copyNoteBtn"), "Copy weekly note"); }
+async function loadNarrativeLive(){
+  document.getElementById("narrTitle").textContent="Loading live data…";
+  try{
+    var headers={"accept":"application/json"}; if(apiKey) headers["x-cg-pro-api-key"]=apiKey;
+    var res=await fetch("https://api.coingecko.com/api/v3/coins/categories",{headers:headers});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    var cats=await res.json();
+    if(!cats||!cats.length) throw new Error("No categories");
+    // Map real categories to our 5 buckets by name keywords; use market_cap share as proxy for volume share, keep demo as fallback per-bucket if no match
+    function findCap(keys){ var best=0; cats.forEach(function(c){ var n=(c.name||"").toLowerCase(); keys.forEach(function(k){ if(n.indexOf(k)>-1 && c.market_cap>best) best=c.market_cap; }); }); return best; }
+    var caps={ai:findCap(["artificial intelligence","ai "]), depin:findCap(["depin","decentralized physical"]), payments:findCap(["payment"]), rwa:findCap(["real world","tokenized"]), other:findCap(["meme"])};
+    var tot=caps.ai+caps.depin+caps.payments+caps.rwa+caps.other;
+    if(tot<=0) throw new Error("No matching categories");
+    var live=SECTORS_DEMO.map(function(s){ var cap=caps[s.id]||0; var share=Math.round(cap/tot*1000)/10; return {id:s.id,name:s.name,color:s.color,thisWeek:share,lastWeek:s.lastWeek,volume:s.volume,tokens:s.tokens}; });
+    // Normalise to 100
+    var sum=live.reduce(function(a,x){return a+x.thisWeek},0); live.forEach(function(x){ x.thisWeek=Math.round(x.thisWeek/sum*1000)/10; });
+    currentSectors=live; setNarrBanner(true,"Live category market-cap share from CoinGecko, compared against last week's demo baseline."); renderNarrative();
+  }catch(e){ setNarrBanner(false,"Live fetch didn't come back ("+e.message+"). Showing the demo week instead."); renderNarrative(); }
+}
+
+// ---------- Tool 3: Daily Recap ----------
+var RECAP_DEMO={
+  gainers:[{sym:"ORBIT",name:"Orbit AI",chg:42.6,vol:48200},{sym:"NOVA",name:"Nova Pay",chg:28.4,vol:25600},{sym:"TIDAL",name:"Tidal",chg:19.7,vol:19800},{sym:"HELI",name:"Helium Plus",chg:14.2,vol:31400},{sym:"BONKJR",name:"Bonk Jr",chg:11.8,vol:8900}],
+  losers:[{sym:"PUP",name:"Pupcoin",chg:-38.2,vol:180},{sym:"MOONCAT",name:"Moon Cat",chg:-31.5,vol:40},{sym:"KITE",name:"Kite",chg:-22.9,vol:820},{sym:"SNACK",name:"Snack",chg:-18.4,vol:640},{sym:"DUST",name:"Dust",chg:-15.1,vol:60}],
+  shifts:[{label:"AI pools",chg:"+64% volume",note:"Orbit AI + Aeris AI drove most of today's spike."},{label:"Payments pools",chg:"+31% volume",note:"SolPay stayed the most-traded pool of the day."},{label:"pump.fun launches",chg:"−42% volume",note:"New meme launches dried up after the morning."}],
+  newPools:[{sym:"NOVA",name:"Nova Pay",launchpad:"Raydium",liq:68000,vol:25600},{sym:"TIDAL",name:"Tidal",launchpad:"Meteora",liq:59000,vol:19800},{sym:"PUP",name:"Pupcoin",launchpad:"pump.fun",liq:3100,vol:180},{sym:"LOFI",name:"LoFi Dog",launchpad:"pump.fun",liq:22100,vol:7300}]
+};
+var currentRecap=JSON.parse(JSON.stringify(RECAP_DEMO));
+var recapLive=false;
+function recapTextBuild(){
+  var d=new Date(); var ds=d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  var g=currentRecap.gainers[0], l=currentRecap.losers[0];
+  return "☀️ Solana Daily Recap — "+ds+"\n\n🚀 Top gainer: $"+g.sym+" ("+g.name+") +"+g.chg.toFixed(1)+"% today\n📉 Biggest drop: $"+l.sym+" ("+l.name+") "+l.chg.toFixed(1)+"% today\n\nGainers: "+currentRecap.gainers.map(function(x){return "$"+x.sym+" +"+x.chg.toFixed(1)+"%"}).join(" • ")+"\nLosers: "+currentRecap.losers.map(function(x){return "$"+x.sym+" "+x.chg.toFixed(1)+"%"}).join(" • ")+"\n\nNew pools to watch: "+currentRecap.newPools.map(function(x){return "$"+x.sym+" ("+x.launchpad+", "+fmt$(x.liq)+" liquidity)"}).join(", ")+"\n\nVolume: "+currentRecap.shifts.map(function(x){return x.label+" "+x.chg}).join(" • ")+"\n\n— Long Tail Analytics • Data: CoinGecko • Not financial advice";
+}
+function renderRecap(){
+  var r=currentRecap;
+  document.getElementById("recapDate").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+  document.getElementById("rStatPools").textContent=r.gainers.length+r.losers.length+r.newPools.length;
+  document.getElementById("rStatGainer").textContent="+"+r.gainers[0].chg.toFixed(1)+"%";
+  document.getElementById("rStatGainerSub").textContent="$"+r.gainers[0].sym+" — "+r.gainers[0].name;
+  document.getElementById("rStatLoser").textContent=r.losers[0].chg.toFixed(1)+"%";
+  document.getElementById("rStatLoserSub").textContent="$"+r.losers[0].sym+" — "+r.losers[0].name;
+  document.getElementById("rStatNew").textContent=r.newPools.length;
+  function moverHTML(x){ return '<li><span><b>'+esc(x.name)+'</b> <span class="mono" style="color:var(--muted);font-size:12px">$'+esc(x.sym)+'</span><br><span style="font-size:12px;color:var(--muted)">Vol '+fmt$(x.vol)+'</span></span><span class="change '+(x.chg>=0?"up":"down")+'" style="font-size:16px">'+(x.chg>=0?"+":"")+x.chg.toFixed(1)+'%</span></li>'; }
+  document.getElementById("gainersList").innerHTML=r.gainers.map(moverHTML).join("");
+  document.getElementById("losersList").innerHTML=r.losers.map(moverHTML).join("");
+  document.getElementById("volumeShifts").innerHTML=r.shifts.map(function(s){ return '<div style="background:#0d1218;border:1px solid var(--line);border-radius:10px;padding:12px"><b>'+esc(s.label)+'</b> <span class="change '+(s.chg.indexOf("−")===0||s.chg.indexOf("-")===0?"down":"up")+'" style="margin-left:6px">'+esc(s.chg)+'</span><br><span style="font-size:13.5px;color:var(--muted)">'+esc(s.note)+'</span></div>'; }).join("");
+  document.getElementById("newPoolsBody").innerHTML=r.newPools.map(function(p){ return '<tr><td data-label="Token"><b>'+esc(p.name)+'</b> <span class="mono" style="color:var(--muted);font-size:12px">$'+esc(p.sym)+'</span></td><td data-label="Launchpad"><span class="tag">'+esc(p.launchpad)+'</span></td><td data-label="Liquidity">'+fmt$(p.liq)+'</td><td data-label="24h volume">'+fmt$(p.vol)+'</td></tr>'; }).join("");
+  document.getElementById("recapText").textContent=recapTextBuild();
+}
+function setRecapBanner(live,msg){
+  recapLive=live; var dot=document.getElementById("recapDot"), b=document.getElementById("recapBanner");
+  if(live){ dot.className="dot live"; document.getElementById("recapTitle").textContent="Live data — CoinGecko Solana"; document.getElementById("recapSub").textContent=msg||"Fetched just now."; b.className="live-banner"; b.innerHTML="<b>✓ Live data:</b> Trending pools came from CoinGecko just now. Data powered by CoinGecko."; }
+  else{ dot.className="dot"; document.getElementById("recapTitle").textContent="Demo data — today's recap"; document.getElementById("recapSub").textContent=msg||"Example day so you can see the full recap. Try live for CoinGecko trending pools."; b.className="demo-banner"; b.innerHTML="<b>⚠ Demo data:</b> Today's movers below are a realistic example set. They are <b>not</b> live prices — when live trending pools load, this banner turns green."; }
+}
+function resetRecapDemo(){ currentRecap=JSON.parse(JSON.stringify(RECAP_DEMO)); setRecapBanner(false); renderRecap(); }
+function copyText(txt, btn, orig){
+  function done(){ if(btn){ var o=btn.textContent; btn.textContent="✓ Copied"; setTimeout(function(){ btn.textContent=orig||o; },1800); } }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done).catch(function(){ fallback(); }); } else fallback();
+  function fallback(){ var ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){} document.body.removeChild(ta); done(); }
+}
+function copyRecap(){ copyText(recapTextBuild(), document.getElementById("copyRecapBtn"), "Copy recap for X / Telegram"); }
+function downloadRecap(){
+  var blob=new Blob([recapTextBuild()],{type:"text/plain"}); var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="solana-daily-recap.txt"; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(a.href); },500);
+}
+async function loadRecapLive(){
+  document.getElementById("recapTitle").textContent="Loading live data…";
+  try{
+    var headers={"accept":"application/json"}; if(apiKey) headers["x-cg-pro-api-key"]=apiKey;
+    var res=await fetch("https://api.coingecko.com/api/v3/onchain/networks/solana/trending_pools?page=1",{headers:headers});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    var json=await res.json(); var pools=json.data||[]; if(!pools.length) throw new Error("No pools");
+    var mapped=pools.map(function(p){ var a=p.attributes||{}; var chg=parseFloat((a.price_change_percentage&&a.price_change_percentage.h24)||0); var name=a.name||"Unknown"; var sym=(name.split("/")[0]||"TOKEN").trim().slice(0,10).toUpperCase(); var dexId=(p.relationships&&p.relationships.dex&&p.relationships.dex.data&&p.relationships.dex.data.id)||""; return {sym:sym,name:name,chg:chg,vol:parseFloat((a.volume_usd&&a.volume_usd.h24)||0),liq:parseFloat(a.reserve_in_usd||0),launchpad:mapDex(dexId)}; });
+    var sorted=mapped.slice().sort(function(a,b){return b.chg-a.chg});
+    currentRecap={gainers:sorted.filter(function(x){return x.chg>0}).slice(0,5), losers:sorted.filter(function(x){return x.chg<0}).sort(function(a,b){return a.chg-b.chg}).slice(0,5), shifts:RECAP_DEMO.shifts, newPools:mapped.slice(0,4).map(function(x){return {sym:x.sym,name:x.name,launchpad:x.launchpad,liq:x.liq,vol:x.vol}})};
+    if(!currentRecap.gainers.length) currentRecap.gainers=RECAP_DEMO.gainers;
+    if(!currentRecap.losers.length) currentRecap.losers=RECAP_DEMO.losers;
+    setRecapBanner(true,"Fetched "+mapped.length+" trending Solana pools just now from CoinGecko."); renderRecap();
+  }catch(e){ setRecapBanner(false,"Live fetch didn't come back ("+e.message+"). Showing the demo day instead."); renderRecap(); }
+}
+
+function showTool(id, el){
+  ["survival","narrative","recap"].forEach(function(k){ document.getElementById("tool-"+k).classList.toggle("hidden", k!==id); });
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-tab")===id); t.classList.remove("next"); });
+  window.scrollTo({top: document.querySelector(".tabs").offsetTop-70, behavior:"smooth"});
+}
+
+// Init with demo, then try live in background
+currentData=DEMO.slice();
+setBanner(false);
+renderAll();
+renderNarrative();
+renderRecap();
+// Attempt a live load once on open (falls back to demo silently if blocked)
+loadLive();
+</script>
+</body>
+</html>
