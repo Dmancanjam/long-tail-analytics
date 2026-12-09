@@ -54,6 +54,40 @@ key field in your browser, never in the code.
 - CoinGecko data is a core part of the product, and CoinGecko attribution
   is shown wherever their data appears.
 
+## How CoinGecko API is used
+
+CoinGecko data is core to the product — every tool reads live CoinGecko data
+in the visitor's browser, with no backend and no server key. The app uses
+CoinGecko's public Onchain API for Solana (network id `solana`):
+
+- **Launchpad Survival Dashboard** — `GET /api/v3/onchain/networks/solana/new_pools`
+  — new Solana pools, with the launchpad read from the pool's DEX source
+  (pump.fun, Raydium, Meteora, Orca, others grouped as Other).
+- **Narrative Rotation Tracker** — `GET /api/v3/coins/categories` — category
+  market-cap shares, grouped into AI, DePIN, Payments, RWA, and Memes & Other.
+- **Daily Market Recap Generator** — `GET /api/v3/onchain/networks/solana/trending_pools`
+  — trending Solana pools for the day's biggest gainers and losers.
+
+If the live connection can't be reached, the app says so: it shows
+clearly-labelled demo data with an amber banner and a "Try live data" button,
+and the banner turns green when live data loads. Demo data is never presented
+as live. An optional free CoinGecko Analyst API key can be pasted into the key
+field in the app for higher limits — the key stays in that browser tab only, is
+sent only to CoinGecko, and is never saved or committed to this repo.
+
+## How Solana is used
+
+All three tools are about Solana: tokens launched on Solana, Solana sectors and
+narratives, and Solana market activity. The app only reads public data about
+Solana tokens and pools through CoinGecko. Everything is read-only — no wallet
+connection, no transactions, no signing, nothing sent to the Solana chain.
+
+## Screenshots
+
+![Tool 01 — Launchpad Survival Dashboard](screenshots/tool-01-survival.png)
+![Tool 02 — Narrative Rotation Tracker](screenshots/tool-02-narrative.png)
+![Tool 03 — Daily Market Recap Generator](screenshots/tool-03-recap.png)
+
 ## Built by
 
 Daryl Andrew Malcolm (Dmancanjam) — built during the Long Tail hackathon,
